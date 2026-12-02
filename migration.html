@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Version Migration | Accurate Penetration</title>
-    <meta name="description" content="Migrate Accurate Penetration configs from 0.0.40 to 0.0.41 (fluids, hotkeys, self handjob detection) and from 0.0.38 to 0.0.39 (detection, hands, belly and butt physics, language, voice timing).">
+    <meta name="description" content="Migrate Accurate Penetration configs from 0.0.41 to 0.0.42 (gel and watery cum, reflections, hanging drips, cum on the world), from 0.0.40 to 0.0.41 (fluids, hotkeys, self handjob detection) and from 0.0.38 to 0.0.39 (detection, hands, belly and butt physics, language, voice timing).">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
@@ -40,7 +40,7 @@
         p strong, li strong { color: var(--text-main); }
         a { color: var(--accent); }
         code { font-family: 'Fira Code', monospace; background: rgba(255, 255, 255, 0.07); padding: 0.12rem 0.35rem; border-radius: 4px; font-size: 0.85em; overflow-wrap: anywhere; }
-        #config-changes, #voice-changes, #v41-config-changes { margin-top: 2rem; }
+        #config-changes, #voice-changes, #v41-config-changes, #v42-config-changes { margin-top: 2rem; }
         .hero.previous { margin-top: 5rem; padding-top: 3rem; border-top: 1px solid var(--border); }
         pre { background: var(--bg-code); padding: 1rem; border-radius: 6px; overflow-x: auto; font-size: 0.82rem; line-height: 1.65; }
         pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
@@ -64,7 +64,12 @@
     <div class="logo">Version Migration</div>
     <ul>
         <li><a href="index.html">Docs Home</a></li>
-        <li><a href="#v0-0-40-to-0-0-41" aria-current="page">0.0.40 → 0.0.41 (Current)</a></li>
+        <li><a href="#v0-0-41-to-0-0-42" aria-current="page">0.0.41 → 0.0.42 (Current)</a></li>
+        <li><a href="#v42-look">Cum Look</a></li>
+        <li><a href="#v42-hanging">Hanging Drips</a></li>
+        <li><a href="#v42-world">Cum on the World</a></li>
+        <li><a href="#v42-leak">Leaking</a></li>
+        <li><a href="#v0-0-40-to-0-0-41">0.0.40 → 0.0.41</a></li>
         <li><a href="#v41-hotkeys">Hotkeys</a></li>
         <li><a href="#v41-fluids">Fluids</a></li>
         <li><a href="#v41-hands">Hands</a></li>
@@ -79,8 +84,304 @@
 <div class="main-wrapper">
 <main>
     <p><a href="index.html">Docs Home</a> · Version Migration</p>
-    <header class="hero" id="v0-0-40-to-0-0-41">
-        <span class="version-badge">0.0.41 · Current version</span>
+    <header class="hero" id="v0-0-41-to-0-0-42">
+        <span class="version-badge">0.0.42 · Current version</span>
+        <h1>0.0.41 → 0.0.42</h1>
+        <p><ins class="diff-add">Green: add/replace.</ins> <del class="diff-remove">Red: remove.</del> Merge into existing tables. Removed entries are commented out.</p>
+        <p>Only <code>[Fluids]</code> changed, and no setting was removed. Cum is now a mix of white gel and clear, watery fluid, can reflect its surroundings, hang off the skin as 3D drops (<code>[Fluids.Hanging]</code>, on by default) and land on the world (<code>[Fluids.World]</code>, off by default). Several defaults changed: copy the new values to get the new look. Mods can now wash, check or start cum from Papyrus (<a href="skse-api.html#papyrus">Papyrus API</a>).</p>
+    </header>
+
+    <section id="v42-config-changes" aria-label="0.0.42 config changes">
+<pre><code><span id="v42-look">[Fluids]</span>
+
+<span class="toml-comment"># How thick white cum has to be to look solid. Thinner cum looks like a wet layer.</span>
+<del class="diff-remove"><span class="removed-setting"># OpaqueThickness = 0.9</span></del>
+<ins class="diff-add">OpaqueThickness = 0.4</ins>
+
+<ins class="diff-add"><span class="toml-comment"># Cum is a mix of thick white gel and clear, watery fluid. How much of it is gel (0.0 to 1.0):</span>
+<span class="toml-comment"># 0 = all clear and watery, 1 = all thick and white.</span>
+Gel = 0.3</ins>
+
+<ins class="diff-add"><span class="toml-comment"># How unevenly the gel is mixed in (0.0 to 1.0). 0 = evenly, so all cum looks alike. 1 = white clumps and beads</span>
+<span class="toml-comment"># strung on clear fluid, with clear, runny drips.</span>
+Clumping = 0.6</ins>
+
+<ins class="diff-add"><span class="toml-comment"># How cloudy cum is inside (0.0 to 1.0): its white varies in soft, wispy patches, as real cum is never one even white,</span>
+<span class="toml-comment"># while its surface stays smooth and glossy. 0 = one even white.</span>
+Cloudiness = 0.5</ins>
+
+<ins class="diff-add"><span class="toml-comment"># How cloudy the watery part is, compared with the gel (0.0 = clear as water, 1.0 = as white as the gel).</span>
+WateryOpacity = 0.12</ins>
+
+<ins class="diff-add"><span class="toml-comment"># How fast the gel turns watery, in seconds of play, as real cum does: fresh cum is clumpy and white, older cum clearer.</span>
+<span class="toml-comment"># After this long, about a third of the gel is left. 0 = it never does.</span>
+LiquefyTime = 608.0</ins>
+
+<span class="toml-comment"># How fast cum dries, in seconds of play. After this long, it is about a third as thick.</span>
+<del class="diff-remove"><span class="removed-setting"># DryingTime = 500.0</span></del>
+<ins class="diff-add">DryingTime = 600.0</ins>
+
+<ins class="diff-add"><span class="toml-comment"># How much cum changes each time its drying shows, in percent (0.5 to 20). Drying, and gel turning watery, are applied</span>
+<span class="toml-comment"># in small steps, and its textures are rebuilt once per step: smaller steps change more smoothly, larger ones cost less</span>
+<span class="toml-comment"># CPU (twice the step, half the cost) but may show as the cum visibly stepping fainter.</span>
+DryingStep = 5.0</ins>
+
+<span class="toml-comment"># How fast swimming washes cum off, in seconds.</span>
+<del class="diff-remove"><span class="removed-setting"># SwimWashTime = 3.0</span></del>
+<ins class="diff-add">SwimWashTime = 1.5</ins>
+
+<span class="toml-comment"># Shine size. Higher gives smaller, sharper shine spots.</span>
+<del class="diff-remove"><span class="removed-setting"># Glossiness = 60.0</span></del>
+<ins class="diff-add">Glossiness = 200.0</ins>
+
+<span class="toml-comment"># Shine brightness.</span>
+<del class="diff-remove"><span class="removed-setting"># SpecularStrength = 1.0</span></del>
+<ins class="diff-add">SpecularStrength = 2.0</ins>
+
+<ins class="diff-add"><span class="toml-comment"># Cum, on skin and in the air, reflects its surroundings, so it shines in shade too. On skin it needs Community Shaders; without it only the stream in the air reflects.</span>
+Reflection = true</ins>
+
+<ins class="diff-add"><span class="toml-comment"># Reflection brightness.</span>
+ReflectionStrength = 0.2</ins>
+
+<ins class="diff-add"><span class="toml-comment"># What cum reflects (a cubemap, relative to Data). "textures\\cubemaps\\shinyglass_e.dds" gives small glints instead of a</span>
+<span class="toml-comment"># broad sheen.</span>
+Cubemap = "textures\\cubemaps\\shinyglass_e.dds"</ins>
+
+<span id="v42-stream"><span class="toml-comment"># Size of the splat where each spurt lands. 1.0 is normal. Each splat picks a random size between these two.</span></span>
+<del class="diff-remove"><span class="removed-setting"># SplatSize = [1.0, 1.0]</span></del>
+<ins class="diff-add">SplatSize = [1.0, 1.5]</ins>
+
+<span class="toml-comment"># How thick the stream looks in the air. Only changes the look, not how much cum lands.</span>
+<del class="diff-remove"><span class="removed-setting"># StreamWidth = 2.0</span></del>
+<ins class="diff-add">StreamWidth = 1.02</ins>
+
+<ins class="diff-add"><span class="toml-comment"># How solid the stream looks in the air (0.0 = invisible, 1.0 = fully solid). Only changes the look in the air, not cum</span>
+<span class="toml-comment"># that has landed (see Opacity).</span>
+StreamOpacity = 0.8</ins>
+
+<span id="v42-drips"><span class="toml-comment"># Most drips running at once on one mesh.</span></span>
+<del class="diff-remove"><span class="removed-setting"># MaxDrips = 10</span></del>
+<ins class="diff-add">MaxDrips = 32</ins>
+
+<ins class="diff-add"><span class="toml-comment"># Multiplier on how many drips spawn from each splatter, rope, and pooled drop (0.0 to 3.0).</span>
+<span class="toml-comment"># 1.0 is normal; lower values spawn fewer drips per cumshot evenly across pulses instead of hitting MaxDrips on the first shot.</span>
+<span class="toml-comment"># Performance: lowering this reduces running drips and hanging drops without starving later pulses.</span>
+DripRate = 0.55</ins>
+
+<span class="toml-comment"># How much drips stick and surge as they run (0.0 to 1.0): held for a moment, then slipping on. 0 = they run smoothly.</span>
+<del class="diff-remove"><span class="removed-setting"># DripStickiness = 0.0</span></del>
+<ins class="diff-add">DripStickiness = 0.25</ins>
+
+<ins class="diff-add"><span class="toml-comment"># How long after landing drips keep breaking loose from blobs and ropes, in seconds (0.0 to 60.0).</span>
+<span class="toml-comment"># 2.0 starts them all right away; higher values stagger later drips over seconds and let fresh cum on flat skin start</span>
+<span class="toml-comment"># dripping if she moves or tilts within that window.</span>
+DripSpread = 11.2</ins>
+
+<ins class="diff-add"><span class="toml-comment"># How much the cum's thickness affects drip flow (0.0 to 1.0). 0 = all drips run evenly; higher = thick gel lingers</span>
+<span class="toml-comment"># longer before breaking loose, creeps slower than watery streaks, and moves in slower, heavier stick-slip surges.</span>
+DripConsistency = 0.3</ins>
+
+<span id="v42-hanging"><ins class="diff-add"><span class="toml-comment"># ── Hanging drips ──</span>
+<span class="toml-comment"># A drip running onto skin that faces down (under the breasts, the chin, a nipple) lets go of it: its cum gathers there</span>
+<span class="toml-comment"># as a real 3D drop that hangs off the skin, stretches into a string under its weight, snaps and falls, landing on</span>
+<span class="toml-comment"># whatever is below. Thick gel stretches slowly into long strings; watery cum drops quickly.</span>
+[Fluids.Hanging]
+
+<span class="toml-comment"># Let drips hang off the skin. Off, they stop on it as bulbs.</span>
+Enabled = true
+
+<span class="toml-comment"># Most drips hanging at once from one mesh.</span>
+<span class="toml-comment"># Performance: each hanging drip costs a little each frame</span>
+MaxPerShape = 14
+
+<span class="toml-comment"># How far the skin must face down for a drip to let go of it (0.0 to 0.95). 0 = any skin past vertical, higher = only</span>
+<span class="toml-comment"># skin facing more straight down. A drip that stops anywhere on skin facing down always lets go.</span>
+Facing = 0.2
+
+<span class="toml-comment"># How readily a running drip lets go of skin facing down: its chance per game unit it runs over skin facing straight</span>
+<span class="toml-comment"># down (less as the skin faces down less). Higher = drips let go sooner.</span>
+Chance = 4.1
+
+<span class="toml-comment"># Radius (game units) of the largest drop of thick gel the skin holds before cum hangs off it. Watery cum holds a</span>
+<span class="toml-comment"># smaller one. Bigger = bigger drops before anything hangs.</span>
+Hold = 0.25
+
+<span class="toml-comment"># How slowly thick gel stretches as it hangs (1 to 20000). Higher = it hangs longer before it drops. Watery cum always</span>
+<span class="toml-comment"># drops quickly; a drip's own mix of gel and watery cum puts it in between.</span>
+Viscosity = 4000.0
+
+<span class="toml-comment"># How stringy thick gel is (0.01 to 2.0): how long it stays stretched before giving way. Higher = longer strings, often</span>
+<span class="toml-comment"># with beads along them.</span>
+Stringiness = 2.0
+
+<span class="toml-comment"># How much sideways swaying, bead shaking, and elastic bounce are calmed down (0.0 to 1.0). 0 = lively swing, higher =</span>
+<span class="toml-comment"># steadier hanging drops without slowing how fast they stretch and fall.</span>
+Damping = 0.3
+
+<span class="toml-comment"># Seconds the cum on the skin and the 3D drop fade into each other when a drip lets go, and back when what is left</span>
+<span class="toml-comment"># settles on the skin. 0 = swap at once.</span>
+Handover = 1.1</ins></span>
+
+<span id="v42-world"><ins class="diff-add"><span class="toml-comment"># ── On the world ──</span>
+<span class="toml-comment"># Cum that misses everyone lands on floors, walls, beds and furniture, and the ground outside, and looks like the cum</span>
+<span class="toml-comment"># on the skin. It runs down walls, dries over time and washes off in the rain. It is not kept in saves, and goes when you</span>
+<span class="toml-comment"># leave the area.</span>
+[Fluids.World]
+
+<span class="toml-comment"># Let cum land on the world.</span>
+Enabled = false
+
+<span class="toml-comment"># Size of each patch of cum on the world, in game units (about 70 per metre). Cum landing near the edge of a patch</span>
+<span class="toml-comment"># starts a new one beside it.</span>
+PatchSize = 64.0
+
+<span class="toml-comment"># Texture size of each patch: 256, 512, 1024 or 2048. Higher is sharper. A 512 patch uses about 3 MB of video memory,</span>
+<span class="toml-comment"># a 1024 patch about 11 MB, and about twice that in RAM.</span>
+<span class="toml-comment"># Performance: Semi heavy (video memory, and a short build the first time cum lands on a new patch)</span>
+Resolution = 512
+
+<span class="toml-comment"># Most patches at once; the oldest goes first.</span>
+<span class="toml-comment"># Performance: Semi heavy (each patch keeps its textures in video memory)</span>
+MaxPatches = 12
+
+<span class="toml-comment"># Seconds for cum on the world to dry (game time passing while you wait or sleep counts too).</span>
+DryingTime = 600.0</ins></span>
+
+<span id="v42-penis">[Fluids.Penis]</span>
+
+<span class="toml-comment"># The penis comes out wet from her vagina, anus or mouth, even without cum: the skin looks darker and glistens, then</span>
+<span class="toml-comment"># dries in patches.</span>
+<del class="diff-remove"><span class="removed-setting"># Wetness = false</span></del>
+<ins class="diff-add">Wetness = true</ins>
+
+<span class="toml-comment"># How bright the wetness's highlights are. 0 = only darker, no shine.</span>
+<del class="diff-remove"><span class="removed-setting"># WetShine = 0.6</span></del>
+<ins class="diff-add">WetShine = 1.99</ins>
+
+<ins class="diff-add"><span class="toml-comment"># How tight the wetness's highlights are. Higher gives smaller, sharper glints.</span>
+WetGlossiness = 300.0</ins>
+
+<ins class="diff-add"><span class="toml-comment"># Only works with Community Shaders. The wetness reflects its surroundings, so it shines in shade too.</span>
+WetReflection = true</ins>
+
+<ins class="diff-add"><span class="toml-comment"># Reflection brightness.</span>
+WetReflectionStrength = 0.05</ins>
+
+<ins class="diff-add"><span class="toml-comment"># What the wetness reflects (a cubemap, relative to Data). "textures\\cubemaps\\shinyglass_e.dds" gives small glints</span>
+<span class="toml-comment"># instead of a broad sheen.</span>
+WetCubemap = "textures\\cubemaps\\quicksky_e.dds"</ins>
+
+<span id="v42-leak">[Fluids.Leak.Vagina]</span>
+
+<ins class="diff-add"><span class="toml-comment"># How widely along the lower edge of the opening streams can spill out (0.0 to 1.0). 0 = strictly the lowest point,</span>
+<span class="toml-comment"># higher = spreads evenly across the lower rim so streams don't all start from the exact same spot.</span>
+ExitSpread = 0.25</ins>
+
+<span class="toml-comment"># Chance of a splatter at each check (0.0 to 1.0).</span>
+<del class="diff-remove"><span class="removed-setting"># SplatterChance = 0.2</span></del>
+<ins class="diff-add">SplatterChance = 0.3</ins>
+
+<span class="toml-comment"># Seconds between splatter checks. Lower = more splatters.</span>
+<del class="diff-remove"><span class="removed-setting"># SplatterInterval = 0.5</span></del>
+<ins class="diff-add">SplatterInterval = 0.48</ins>
+
+<span class="toml-comment"># Blob size, smallest to biggest. The biggest land closest to the hole.</span>
+<del class="diff-remove"><span class="removed-setting"># SplatterSize = [0.05, 0.2]</span></del>
+<ins class="diff-add">SplatterSize = [0.05, 0.24]</ins>
+
+<span class="toml-comment"># How far from the hole the blobs can land.</span>
+<del class="diff-remove"><span class="removed-setting"># SplatterSpread = 2.0</span></del>
+<ins class="diff-add">SplatterSpread = 5.5</ins>
+
+<ins class="diff-add"><span class="toml-comment"># Hanging drips (requires [Fluids.Hanging] Enabled):</span>
+<span class="toml-comment"># Let cum hang directly off the opening rim when it faces down into open air (standing, doggy, cowgirl).</span>
+HangAtOpening = true
+
+<span class="toml-comment"># Share of leaking flow that feeds opening hanging drops instead of running over the skin (0.0 to 1.0).</span>
+OpeningHangShare = 0.15
+
+<span class="toml-comment"># Let a leaking stream running over the skin let go and hang as a 3D drop when it reaches downward-facing skin.</span>
+HangFromStream = true
+
+<span class="toml-comment"># Distance (game units) a stream must run from the opening before it can let go and hang.</span>
+HangMinRun = 1.0
+
+<span class="toml-comment"># How far downward the skin or opening must face for fluid from this hole to hang (0.0 to 0.95).</span>
+HangFacing = 0.35
+
+<span class="toml-comment"># Chance per game unit a running stream over downward-facing skin lets go and hangs. Higher = lets go sooner.</span>
+HangChance = 0.4</ins>
+
+[Fluids.Leak.Anus]
+
+<ins class="diff-add"><span class="toml-comment"># How widely along the lower edge of the opening streams can spill out (0.0 to 1.0). 0 = strictly the lowest point,</span>
+<span class="toml-comment"># higher = spreads evenly across the lower rim so streams don't all start from the exact same spot.</span>
+ExitSpread = 0.25</ins>
+
+<ins class="diff-add"><span class="toml-comment"># Hanging drips (requires [Fluids.Hanging] Enabled):</span>
+<span class="toml-comment"># Let cum hang directly off the opening rim when it faces down into open air.</span>
+HangAtOpening = false
+
+<span class="toml-comment"># Share of leaking flow that feeds opening hanging drops instead of running over the skin (0.0 to 1.0).</span>
+OpeningHangShare = 0.1
+
+<span class="toml-comment"># Let a leaking stream running over the skin let go and hang as a 3D drop when it reaches downward-facing skin.</span>
+HangFromStream = true
+
+<span class="toml-comment"># Distance (game units) a stream must run from the opening before it can let go and hang.</span>
+HangMinRun = 1.0
+
+<span class="toml-comment"># How far downward the skin or opening must face for fluid from this hole to hang (0.0 to 0.95).</span>
+HangFacing = 0.35
+
+<span class="toml-comment"># Chance per game unit a running stream over downward-facing skin lets go and hangs. Higher = lets go sooner.</span>
+HangChance = 0.5</ins>
+
+[Fluids.Leak.Mouth]
+
+<span class="toml-comment"># How fast the rest leaks out once he pulls out, in seconds. After this long, about a third is left inside.</span>
+<del class="diff-remove"><span class="removed-setting"># DrainTime = 1.0</span></del>
+<ins class="diff-add">DrainTime = 5.0</ins>
+
+<ins class="diff-add"><span class="toml-comment"># How widely across the lower lip streams can spill out (0.0 to 1.0). 0 = center/lowest point only, 1.0 = anywhere</span>
+<span class="toml-comment"># across the whole lower lip including both corners, sampled evenly across the mouth width.</span>
+ExitSpread = 1.0</ins>
+
+<ins class="diff-add"><span class="toml-comment"># Hanging drips (requires [Fluids.Hanging] Enabled):</span>
+<span class="toml-comment"># Let cum hang directly off the lower lip without running down the chin first. Off by default so oral cum streams down</span>
+<span class="toml-comment"># the chin first and drips off the underside of the chin instead.</span>
+HangAtOpening = false
+
+<span class="toml-comment"># Share of leaking flow that feeds lip hanging drops instead of running over the chin (0.0 to 1.0), when HangAtOpening is on.</span>
+OpeningHangShare = 0.45
+
+<span class="toml-comment"># Let a stream running down the chin let go and hang as a 3D drop when it reaches the downward-facing underside of the chin.</span>
+HangFromStream = true
+
+<span class="toml-comment"># Distance (game units) a mouth stream must run down from the lips before it can hang. 2.0 reaches the chin area first.</span>
+HangMinRun = 4.0
+
+<span class="toml-comment"># How far downward the chin/skin must face before a mouth stream lets go and hangs (0.0 to 0.95).</span>
+HangFacing = 0.61
+
+<span class="toml-comment"># Chance per game unit a mouth stream over the downward-facing underside of the chin lets go and hangs. Higher = drops</span>
+<span class="toml-comment"># off the chin instead of running all the way onto the neck.</span>
+HangChance = 0.5</ins>
+
+<span id="v42-holes">[Vagina]</span>
+<ins class="diff-add"><span class="toml-comment"># For a body whose vagina canal is a shape of its own with no DeepNode: the name of that shape. The whole shape is the</span>
+<span class="toml-comment"># canal, and fluid cummed inside leaks out of its open edge. Replaces DeepNode for fluids.</span>
+CanalShape = ""</ins>
+
+[Anus]
+<ins class="diff-add"><span class="toml-comment"># For a body whose anus canal is a shape of its own with no DeepNode (e.g. a soft body's "2Anus"): the name of that</span>
+<span class="toml-comment"># shape. The whole shape is the canal, and fluid cummed inside leaks out of its open edge. Replaces DeepNode for fluids.</span>
+CanalShape = ""</ins></code></pre>
+    </section>
+
+    <header class="hero previous" id="v0-0-40-to-0-0-41">
+        <span class="version-badge">0.0.41</span>
         <h1>0.0.40 → 0.0.41</h1>
         <p><ins class="diff-add">Green: add/replace.</ins> <del class="diff-remove">Red: remove.</del> Merge into existing tables. Removed entries are commented out.</p>
         <p>Hotkeys are now tables with a key, modifiers and a context. <code>ConsoleOnly</code> and <code>HotkeyWhileHoldingShiftOnly</code> are gone: use <code>Context = "Menu"</code> or <code>Modifiers = ["Shift"]</code> on each hotkey instead. The new <code>[Fluids]</code> tables are off by default (<code>Enabled = false</code>).</p>
