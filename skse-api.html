@@ -210,6 +210,8 @@
         <li><a href="#set-interaction">Set a Live Target</a></li>
         <li><a href="#get-interaction">Read a Live Target</a></li>
         <li><a href="#events">Animation Events</a></li>
+        <li><a href="#cum">Cum: Wash, Check, Ejaculate</a></li>
+        <li><a href="#papyrus">Papyrus API</a></li>
         <li><a href="#threading">Threading &amp; Lifetime</a></li>
         <li><a href="#example">Example Listener</a></li>
         <li><a href="#header">Copy Header</a></li>
@@ -227,12 +229,12 @@
     <p><a href="index.html">Docs Home</a> · <a href="getting-started.html">Getting Started</a></p>
     <div class="hero">
         <h1>SKSE Plugin API</h1>
-        <p>Read confirmed interactions, get or set an actor’s target from another SKSE plugin.</p>
+        <p>Read confirmed interactions, get or set an actor’s target, and wash, check or start cum from another SKSE plugin or from Papyrus.</p>
     </div>
 
     <section id="overview">
         <h2>Overview</h2>
-        <p>Include <code>AccuratePenetrationAPI.h</code> and look up the exports in <code>AccuratePenetration.dll</code>. Use <code>AccuratePenetration_GetAPI_V1</code> for update listeners, <code>AccuratePenetration_SetActorInteraction</code> to change a live target, and <code>AccuratePenetration_GetActorInteraction</code> to read it.</p>
+        <p>Include <code>AccuratePenetrationAPI.h</code> and look up the exports in <code>AccuratePenetration.dll</code>. Use <code>AccuratePenetration_GetAPI_V1</code> for update listeners, <code>AccuratePenetration_SetActorInteraction</code> to change a live target, <code>AccuratePenetration_GetActorInteraction</code> to read it, and <code>AccuratePenetration_WashActor</code>, <code>AccuratePenetration_HasFluid</code>, and <code>AccuratePenetration_Ejaculate</code> for cum. Papyrus scripts get the cum functions as globals of the <code>AccuratePenetration</code> script (<a href="#papyrus">Papyrus API</a>).</p>
         <div class="callout">
             <div class="callout-label">Current Version</div>
             <p><code>AccuratePenetration::API::kVersion</code> is <code>1</code>. Check both <code>InterfaceV1::version</code> and <code>InterfaceV1::size</code> before using function pointers.</p>
@@ -359,10 +361,70 @@ bool GetPPATarget(RE::ActorHandle performer,
         </table>
     </section>
 
+    <section id="cum">
+        <h2>Cum: Wash, Check, Ejaculate</h2>
+        <p>Three separate exports cover the cum system. Each takes an actor handle; <code>InterfaceV1</code> and its version stay unchanged.</p>
+<pre>#include "AccuratePenetrationAPI.h"
+#include &lt;Windows.h&gt;
+
+template &lt;class Fn&gt;
+Fn GetPPAExport(const char* a_name)
+{
+    const auto module = GetModuleHandleW(AccuratePenetration::API::kPluginDLL);
+    return module ? reinterpret_cast&lt;Fn&gt;(GetProcAddress(module, a_name)) : nullptr;
+}
+
+void OnActorBathed(RE::Actor* a_actor)
+{
+    using namespace AccuratePenetration::API;
+    static const auto wash = GetPPAExport&lt;WashActorFn&gt;(kWashActorFunctionName);
+    static const auto hasFluid = GetPPAExport&lt;HasFluidFn&gt;(kHasFluidFunctionName);
+
+    // Call on Skyrim’s main thread.
+    if (wash &amp;&amp; hasFluid &amp;&amp; hasFluid(a_actor-&gt;GetHandle())) {
+        wash(a_actor-&gt;GetHandle());
+    }
+}</pre>
+        <table class="prop-table">
+            <thead><tr><th>Export</th><th>Returns</th><th>Effect</th></tr></thead>
+            <tbody>
+                <tr><td>AccuratePenetration_WashActor</td><td>bool</td><td>Removes all cum on the actor’s body at once: what was painted on it, running and hanging drips, saved cum not yet put back on it, and the coat on its penis. Cum still inside the actor stays and keeps leaking out. Returns <code>false</code> if the handle doesn’t resolve to an actor.</td></tr>
+                <tr><td>AccuratePenetration_HasFluid</td><td>bool</td><td>Whether the actor has cum on its body, including saved cum not yet put back (an actor not loaded since the save). Cum inside it doesn’t count.</td></tr>
+                <tr><td>AccuratePenetration_Ejaculate</td><td>bool</td><td>Starts an ejaculation from the actor’s penis. Returns <code>false</code> if the handle doesn’t resolve to an actor; <code>true</code> does not mean it fired (see below).</td></tr>
+            </tbody>
+        </table>
+        <p><strong>Ejaculate</strong> fires only while the actor’s penis is drawn. In a scene PPA tracks, PPA aims it, so a tip inside a hole fills that hole; outside a scene it shoots where the penis points. If the penis isn’t drawn within about a second, the ejaculation is dropped. A call while the actor is already ejaculating is ignored.</p>
+        <div class="callout callout-warn">
+            <div class="callout-label">Already Handled</div>
+            <p>PPA already ejaculates when SexLab or OStim report an orgasm. Use <code>Ejaculate</code> for your own climax systems, not to repeat those.</p>
+        </div>
+        <p>While <code>[Fluids] Enabled</code> is off, there is no cum: <code>WashActor</code> and <code>Ejaculate</code> do nothing, and <code>HasFluid</code> returns <code>false</code>.</p>
+    </section>
+
+    <section id="papyrus">
+        <h2>Papyrus API</h2>
+        <p>PPA ships <code>AccuratePenetration.pex</code> (source in <code>Source/Scripts/AccuratePenetration.psc</code>) with the same three cum functions as global natives:</p>
+<pre>Scriptname AccuratePenetration Hidden
+
+Function WashActor(Actor akActor) Global Native
+Bool Function HasFluid(Actor akActor) Global Native
+Function Ejaculate(Actor akActor) Global Native</pre>
+        <p>They behave exactly like the exports above. Compile your script against <code>AccuratePenetration.psc</code>, and check that PPA is installed before calling them, so users without it don’t get “function not found” errors:</p>
+<pre>If SKSE.GetPluginVersion("AccuratePenetration") &gt; 0
+    If AccuratePenetration.HasFluid(akActor)
+        AccuratePenetration.WashActor(akActor)
+    EndIf
+EndIf</pre>
+        <div class="callout callout-purple">
+            <div class="callout-label">Soft Dependency</div>
+            <p>A script that calls these only behind that check still loads without PPA: Papyrus resolves the call when it runs. Put the calls in a small global script of their own (like a <code>...InterfacePPA</code> script) to keep the rest of your mod free of PPA references.</p>
+        </div>
+    </section>
+
     <section id="threading">
         <h2>Threading &amp; Lifetime</h2>
         <ul class="content-list">
-            <li>Register/unregister listeners and get or set targets on Skyrim’s main thread. Callbacks also run there.</li>
+            <li>Register/unregister listeners, get or set targets, and call the cum functions on Skyrim’s main thread. Callbacks also run there. (Papyrus calls are moved to the main thread for you.)</li>
             <li><code>AnimationUpdateEvent</code>, <code>selfInteraction</code>, and <code>actors</code> are temporary. Copy any data you need before returning from the callback.</li>
             <li>Listeners may register or unregister during callbacks. Dispatch uses a copied listener list, so changes take effect on later dispatches.</li>
             <li>Keep your <code>ListenerHandle</code> and unregister it when you no longer need updates.</li>
@@ -448,6 +510,9 @@ namespace AccuratePenetration::API {
     inline constexpr auto kGetAPIFunctionNameV1 = "AccuratePenetration_GetAPI_V1";
     inline constexpr auto kSetActorInteractionFunctionName = "AccuratePenetration_SetActorInteraction";
     inline constexpr auto kGetActorInteractionFunctionName = "AccuratePenetration_GetActorInteraction";
+    inline constexpr auto kWashActorFunctionName = "AccuratePenetration_WashActor";
+    inline constexpr auto kHasFluidFunctionName = "AccuratePenetration_HasFluid";
+    inline constexpr auto kEjaculateFunctionName = "AccuratePenetration_Ejaculate";
     inline constexpr std::uint32_t kVersion = 1;
 
     enum class SceneContext : std::uint32_t {
@@ -533,6 +598,17 @@ namespace AccuratePenetration::API {
     // a_receiver is set to the tagged receiver, empty for any receiver, or a_performer for self-interaction. Either out pointer may be null.
     // Returns false if PPA is not tracking the performer's scene.
     using GetActorInteractionFn = bool(__cdecl*)(RE::ActorHandle a_performer, InteractionAction* a_action, RE::ActorHandle* a_receiver);
+    // Cum: main-thread only, and no-ops while [Fluids] Enabled is off (no fluid exists then). Papyrus has the same three
+    // as globals of the AccuratePenetration script.
+    // Removes all fluid on a_actor's body at once (cum, drips, saved fluid not yet put back, the coat on its penis). Fluid still inside
+    // it stays and keeps leaking out. Returns false if a_actor can't be resolved.
+    using WashActorFn = bool(__cdecl*)(RE::ActorHandle a_actor);
+    // Whether a_actor has fluid on its body (not counting what is inside it).
+    using HasFluidFn = bool(__cdecl*)(RE::ActorHandle a_actor);
+    // Starts an ejaculation from a_actor's penis. It fires only while the penis is drawn (inside a scene PPA aims it, outside one it
+    // shoots where the penis points), and is dropped silently if it isn't drawn within about a second. Ignored while a_actor is
+    // already ejaculating. Returns false if a_actor can't be resolved.
+    using EjaculateFn = bool(__cdecl*)(RE::ActorHandle a_actor);
 
     struct InterfaceV1 {
         std::uint32_t version = kVersion;
@@ -548,7 +624,10 @@ namespace AccuratePenetration::API {
 
 extern "C" ACCURATEPENETRATION_API const AccuratePenetration::API::InterfaceV1* __cdecl AccuratePenetration_GetAPI_V1();
 extern "C" ACCURATEPENETRATION_API bool __cdecl AccuratePenetration_SetActorInteraction(RE::ActorHandle a_performer, AccuratePenetration::API::InteractionAction a_action, RE::ActorHandle a_receiver);
-extern "C" ACCURATEPENETRATION_API bool __cdecl AccuratePenetration_GetActorInteraction(RE::ActorHandle a_performer, AccuratePenetration::API::InteractionAction* a_action, RE::ActorHandle* a_receiver);</pre>
+extern "C" ACCURATEPENETRATION_API bool __cdecl AccuratePenetration_GetActorInteraction(RE::ActorHandle a_performer, AccuratePenetration::API::InteractionAction* a_action, RE::ActorHandle* a_receiver);
+extern "C" ACCURATEPENETRATION_API bool __cdecl AccuratePenetration_WashActor(RE::ActorHandle a_actor);
+extern "C" ACCURATEPENETRATION_API bool __cdecl AccuratePenetration_HasFluid(RE::ActorHandle a_actor);
+extern "C" ACCURATEPENETRATION_API bool __cdecl AccuratePenetration_Ejaculate(RE::ActorHandle a_actor);</pre>
         </div>
     </section>
 
